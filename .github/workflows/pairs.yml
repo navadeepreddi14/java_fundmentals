@@ -1,0 +1,29 @@
+name: Java pair exercise
+on:
+  pull_request:
+    paths: ['core_java/src/Arrays/sum_arr.java', '.github/workflows/pairs.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Check all unique pairs of the eleven sample positions
+        run: |
+          java core_java/src/Arrays/sum_arr.java > actual.txt
+          python3 - <<'PY'
+          from itertools import combinations
+          from pathlib import Path
+          lines = Path("actual.txt").read_text().splitlines()
+          expected = [f"{i} {j}" for i, j in combinations(range(11), 2)]
+          assert lines == expected + [str(len(expected))]
+          PY
